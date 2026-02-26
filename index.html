@@ -1,0 +1,748 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مدير مصاريف المنزل - Buraq Jalal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#10b981',
+                        secondary: '#3b82f6',
+                        dark: '#0f172a',
+                        light: '#f8fafc'
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.8s ease-out forwards',
+                        'slide-up': 'slideUp 0.6s ease-out forwards',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Cairo', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 0px;
+            background: transparent;
+        }
+        
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .dark .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .welcome-screen {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+        }
+
+        .modal-open {
+            transform: translateY(0) !important;
+        }
+
+        .icon-svg {
+            width: 24px;
+            height: 24px;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 dark:bg-dark dark:text-gray-100 transition-colors duration-300 min-h-screen">
+
+    <!-- Welcome Animation Overlay -->
+    <div id="welcomeScreen" class="fixed inset-0 z-50 welcome-screen flex flex-col items-center justify-center">
+        <div class="absolute inset-0 bg-white/90 dark:bg-dark/90 backdrop-blur-sm"></div>
+        <div class="relative z-10 text-center p-6" style="animation: slideUp 0.8s ease-out forwards;">
+            <div class="w-24 h-24 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-6" style="animation: pulse 2s infinite;">
+                <svg class="w-12 h-12 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                </svg>
+            </div>
+            <h1 class="text-4xl font-bold text-gray-800 dark:text-white mb-2">مرحباً بك</h1>
+            <p class="text-gray-600 dark:text-gray-300 text-lg">نظام إدارة مصاريف المنزل الذكي</p>
+            <p class="text-primary font-semibold mt-4">تطوير Buraq Jalal - بُراق جلال</p>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="app" class="max-w-md mx-auto min-h-screen relative pb-24 opacity-0 transition-opacity duration-700">
+        
+        <!-- Header -->
+        <header class="sticky top-0 z-30 glass-panel px-4 py-4 flex justify-between items-center shadow-sm">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-bold text-xl">مصروفي</h1>
+                    <p class="text-[10px] text-gray-500 dark:text-gray-400">Buraq Jalal</p>
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="openNotesModal()" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors relative">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                    </svg>
+                    <span id="notesBadge" class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full text-white text-xs flex items-center justify-center hidden">0</span>
+                </button>
+                <button onclick="toggleSettings()" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                </button>
+                <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+                    <svg id="moonIcon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                    </svg>
+                    <svg id="sunIcon" class="w-6 h-6 hidden text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dashboard Cards -->
+        <div class="p-4 space-y-4">
+            <!-- Balance Card -->
+            <div class="bg-gradient-to-br from-primary to-emerald-600 rounded-2xl p-6 text-white shadow-lg animate-slide-up" style="animation-delay: 0.1s;">
+                <p class="text-emerald-100 text-sm mb-1">الرصيد المتبقي</p>
+                <h2 class="text-3xl font-bold mb-4" id="displayBalance">0 د.ع</h2>
+                <div class="flex justify-between items-end border-t border-white/20 pt-4">
+                    <div>
+                        <p class="text-xs text-emerald-100">الراتب الشهري</p>
+                        <p class="font-semibold" id="displaySalary">0 د.ع</p>
+                    </div>
+                    <div class="text-left">
+                        <p class="text-xs text-emerald-100">المصروفات</p>
+                        <p class="font-semibold" id="displayExpenses">0 د.ع</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Stats Grid -->
+            <div class="grid grid-cols-2 gap-3 animate-slide-up" style="animation-delay: 0.2s;">
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 card-hover">
+                    <div class="flex items-center gap-2 mb-2 text-orange-500">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                        <span class="text-xs font-semibold">الكهرباء</span>
+                    </div>
+                    <p class="text-lg font-bold" id="statElectricity">0 د.ع</p>
+                </div>
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 card-hover">
+                    <div class="flex items-center gap-2 mb-2 text-blue-500">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+                        </svg>
+                        <span class="text-xs font-semibold">الماء</span>
+                    </div>
+                    <p class="text-lg font-bold" id="statWater">0 د.ع</p>
+                </div>
+            </div>
+
+            <!-- Categories List -->
+            <div class="space-y-3 animate-slide-up" style="animation-delay: 0.3s;">
+                <h3 class="font-bold text-lg px-1">تفاصيل المصروفات</h3>
+                <div id="expensesList" class="space-y-3"></div>
+            </div>
+
+            <!-- Notes Preview -->
+            <div class="space-y-3 animate-slide-up" style="animation-delay: 0.4s;">
+                <div class="flex justify-between items-center px-1">
+                    <h3 class="font-bold text-lg">📝 الملاحظات</h3>
+                    <button onclick="openNotesModal()" class="text-primary text-sm font-semibold">عرض الكل</button>
+                </div>
+                <div id="notesPreview" class="space-y-2"></div>
+            </div>
+        </div>
+
+        <!-- Floating Action Button -->
+        <button onclick="openEditModal()" class="fixed bottom-6 left-6 w-14 h-14 bg-primary hover:bg-emerald-600 text-white rounded-full shadow-lg flex items-center justify-center transition-transform hover:scale-110 active:scale-95 z-40">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+            </svg>
+        </button>
+
+        <!-- Edit Modal -->
+        <div id="editModal" class="fixed inset-0 z-50 hidden">
+            <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeEditModal()"></div>
+            <div class="absolute bottom-0 left-0 right-0 bg-white dark:bg-slate-900 rounded-t-3xl p-6 transform transition-transform duration-300 translate-y-full" id="modalContent">
+                <div class="w-12 h-1 bg-gray-300 dark:bg-gray-700 rounded-full mx-auto mb-6"></div>
+                
+                <h3 class="text-xl font-bold mb-6 text-center">إدارة البيانات المالية</h3>
+                
+                <div class="space-y-5">
+                    <div>
+                        <label class="block text-sm font-medium mb-2 text-gray-600 dark:text-gray-400">الراتب الشهري (د.ع)</label>
+                        <div class="relative">
+                            <input type="number" id="inputSalary" class="w-full bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-gray-700 rounded-xl p-3 pr-10 focus:outline-none focus:ring-2 focus:ring-primary transition-all font-bold text-lg" placeholder="0">
+                            <span class="absolute left-3 top-3 text-gray-400 text-sm">د.ع</span>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-gray-100 dark:border-gray-800 my-4"></div>
+
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="font-medium">إيجار المنزل</span>
+                            <input type="number" id="inputRent" class="w-32 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-gray-700 rounded-lg p-2 text-left focus:ring-2 focus:ring-primary outline-none" placeholder="0">
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="font-medium">الإنترنت</span>
+                            <input type="number" id="inputInternet" class="w-32 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-gray-700 rounded-lg p-2 text-left focus:ring-2 focus:ring-primary outline-none" placeholder="0">
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="font-medium">الكهرباء (حكومة)</span>
+                            <input type="number" id="inputElectricity" class="w-32 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-gray-700 rounded-lg p-2 text-left focus:ring-2 focus:ring-primary outline-none" placeholder="0">
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="font-medium">الماء</span>
+                            <input type="number" id="inputWater" class="w-32 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-gray-700 rounded-lg p-2 text-left focus:ring-2 focus:ring-primary outline-none" placeholder="0">
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="font-medium">المولدة</span>
+                            <input type="number" id="inputGenerator" class="w-32 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-gray-700 rounded-lg p-2 text-left focus:ring-2 focus:ring-primary outline-none" placeholder="0">
+                        </div>
+                    </div>
+
+                    <button onclick="saveData()" class="w-full bg-primary text-white font-bold py-4 rounded-xl shadow-lg mt-6 active:scale-95 transition-transform">
+                        حفظ البيانات
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notes Modal -->
+        <div id="notesModal" class="fixed inset-0 z-50 hidden">
+            <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeNotesModal()"></div>
+            <div class="absolute bottom-0 left-0 right-0 bg-white dark:bg-slate-900 rounded-t-3xl p-6 transform transition-transform duration-300 translate-y-full max-h-[85vh] overflow-hidden flex flex-col" id="notesModalContent">
+                <div class="w-12 h-1 bg-gray-300 dark:bg-gray-700 rounded-full mx-auto mb-4"></div>
+                
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold">📝 الملاحظات</h3>
+                    <button onclick="openAddNoteModal()" class="bg-primary text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                        إضافة
+                    </button>
+                </div>
+                
+                <div id="notesListContainer" class="overflow-y-auto flex-1 space-y-3 pb-4">
+                    <div id="notesList" class="space-y-3"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add/Edit Note Modal -->
+        <div id="addNoteModal" class="fixed inset-0 z-50 hidden">
+            <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeAddNoteModal()"></div>
+            <div class="absolute bottom-0 left-0 right-0 bg-white dark:bg-slate-900 rounded-t-3xl p-6 transform transition-transform duration-300 translate-y-full" id="addNoteModalContent">
+                <div class="w-12 h-1 bg-gray-300 dark:bg-gray-700 rounded-full mx-auto mb-6"></div>
+                
+                <h3 class="text-xl font-bold mb-6 text-center" id="noteModalTitle">إضافة ملاحظة جديدة</h3>
+                
+                <div class="space-y-4">
+                    <input type="hidden" id="noteId">
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-2 text-gray-600 dark:text-gray-400">عنوان الملاحظة</label>
+                        <input type="text" id="noteTitle" class="w-full bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-gray-700 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-primary transition-all" placeholder="اكتب العنوان هنا...">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-2 text-gray-600 dark:text-gray-400">المحتوى</label>
+                        <textarea id="noteContent" rows="4" class="w-full bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-gray-700 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-primary transition-all resize-none" placeholder="اكتب الملاحظة هنا..."></textarea>
+                    </div>
+                </div>
+
+                <div class="flex gap-3 mt-6">
+                    <button onclick="deleteNote()" id="deleteNoteBtn" class="hidden flex-1 bg-red-500 text-white font-bold py-4 rounded-xl active:scale-95 transition-transform">
+                        حذف
+                    </button>
+                    <button onclick="saveNote()" class="flex-1 bg-primary text-white font-bold py-4 rounded-xl shadow-lg active:scale-95 transition-transform">
+                        حفظ
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Modal -->
+        <div id="settingsModal" class="fixed inset-0 z-50 hidden">
+            <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="toggleSettings()"></div>
+            <div class="absolute bottom-0 left-0 right-0 bg-white dark:bg-slate-900 rounded-t-3xl p-6 transform transition-transform duration-300 translate-y-full" id="settingsContent">
+                <div class="w-12 h-1 bg-gray-300 dark:bg-gray-700 rounded-full mx-auto mb-6"></div>
+                <h3 class="text-xl font-bold mb-6 text-center">الإعدادات</h3>
+                
+                <div class="bg-gray-50 dark:bg-slate-800 p-4 rounded-xl mb-4 text-center">
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-1">تم التطوير بواسطة</p>
+                    <p class="text-lg font-bold text-primary">Buraq Jalal - بُراق جلال</p>
+                </div>
+                
+                <button onclick="resetAllData()" class="w-full bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 font-bold py-4 rounded-xl mb-4 border border-red-100 dark:border-red-900/30 active:scale-95 transition-transform">
+                    تصفير جميع البيانات
+                </button>
+                <p class="text-center text-xs text-gray-500">سيتم حذف الراتب وجميع المصروفات والملاحظات المسجلة.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- State Management ---
+        const defaultData = {
+            salary: 0,
+            expenses: {
+                rent: 0,
+                internet: 0,
+                electricity: 0,
+                water: 0,
+                generator: 0
+            },
+            notes: []
+        };
+
+        let appData = null;
+
+        // Load data from localStorage
+        function loadData() {
+            try {
+                const stored = localStorage.getItem('homeFinanceData_BuraqJalal');
+                if (stored) {
+                    appData = JSON.parse(stored);
+                } else {
+                    appData = JSON.parse(JSON.stringify(defaultData));
+                }
+            } catch (e) {
+                appData = JSON.parse(JSON.stringify(defaultData));
+            }
+        }
+
+        // Save data to localStorage
+        function saveToStorage() {
+            localStorage.setItem('homeFinanceData_BuraqJalal', JSON.stringify(appData));
+        }
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            
+            // Welcome Animation Logic
+            setTimeout(function() {
+                const welcomeScreen = document.getElementById('welcomeScreen');
+                welcomeScreen.style.opacity = '0';
+                welcomeScreen.style.transition = 'opacity 1s ease-in-out';
+                setTimeout(function() {
+                    welcomeScreen.style.display = 'none';
+                    document.getElementById('app').style.opacity = '1';
+                }, 1000);
+            }, 2500);
+
+            // Theme Init
+            const savedTheme = localStorage.getItem('theme_BuraqJalal');
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+                updateThemeIcons();
+            } else if (savedTheme === 'light') {
+                document.documentElement.classList.remove('dark');
+                updateThemeIcons();
+            }
+
+            renderDashboard();
+        });
+
+        // --- Core Functions ---
+
+        function formatCurrency(num) {
+            return new Intl.NumberFormat('en-US').format(num) + ' د.ع';
+        }
+
+        function saveData() {
+            const salary = parseFloat(document.getElementById('inputSalary').value) || 0;
+            const rent = parseFloat(document.getElementById('inputRent').value) || 0;
+            const internet = parseFloat(document.getElementById('inputInternet').value) || 0;
+            const electricity = parseFloat(document.getElementById('inputElectricity').value) || 0;
+            const water = parseFloat(document.getElementById('inputWater').value) || 0;
+            const generator = parseFloat(document.getElementById('inputGenerator').value) || 0;
+
+            appData = {
+                salary: salary,
+                expenses: { 
+                    rent: rent, 
+                    internet: internet, 
+                    electricity: electricity, 
+                    water: water, 
+                    generator: generator 
+                },
+                notes: appData.notes || []
+            };
+
+            saveToStorage();
+            closeEditModal();
+            renderDashboard();
+        }
+
+        function renderDashboard() {
+            // Calculate Totals
+            const totalExpenses = appData.expenses.rent + appData.expenses.internet + appData.expenses.electricity + appData.expenses.water + appData.expenses.generator;
+            const balance = appData.salary - totalExpenses;
+
+            // Update Dashboard
+            document.getElementById('displaySalary').innerText = formatCurrency(appData.salary);
+            document.getElementById('displayExpenses').innerText = formatCurrency(totalExpenses);
+            document.getElementById('displayBalance').innerText = formatCurrency(balance);
+            
+            // Update Colors based on balance
+            const balanceEl = document.getElementById('displayBalance');
+            if(balance < 0) {
+                balanceEl.classList.remove('text-white');
+                balanceEl.classList.add('text-red-200');
+            } else {
+                balanceEl.classList.add('text-white');
+                balanceEl.classList.remove('text-red-200');
+            }
+
+            // Update Small Stats
+            document.getElementById('statElectricity').innerText = formatCurrency(appData.expenses.electricity);
+            document.getElementById('statWater').innerText = formatCurrency(appData.expenses.water);
+
+            // Render List
+            const listContainer = document.getElementById('expensesList');
+            listContainer.innerHTML = '';
+
+            const categories = [
+                { id: 'rent', label: 'إيجار المنزل', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
+                { id: 'generator', label: 'المولدة', icon: 'M13 10V3L4 14h7v7l9-11h-7z' },
+                { id: 'internet', label: 'الإنترنت', icon: 'M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0' },
+                { id: 'electricity', label: 'الكهرباء', icon: 'M13 10V3L4 14h7v7l9-11h-7z' },
+                { id: 'water', label: 'الماء', icon: 'M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4' }
+            ];
+
+            categories.forEach(function(cat, index) {
+                const val = appData.expenses[cat.id];
+                const delay = 0.4 + (index * 0.1);
+                
+                const item = document.createElement('div');
+                item.className = 'bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 flex justify-between items-center animate-slide-up';
+                item.style.animationDelay = delay + 's';
+                
+                item.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-gray-100 dark:bg-slate-700 flex items-center justify-center text-gray-600 dark:text-gray-300">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${cat.icon}"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="font-bold text-gray-800 dark:text-gray-200">${cat.label}</p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">مصاريف ثابتة</p>
+                        </div>
+                    </div>
+                    <div class="text-left">
+                        <p class="font-bold text-gray-800 dark:text-gray-200">${formatCurrency(val)}</p>
+                        ${val > 0 ? '<p class="text-[10px] text-green-500">تم التسجيل</p>' : '<p class="text-[10px] text-gray-400">غير محدد</p>'}
+                    </div>
+                `;
+                listContainer.appendChild(item);
+            });
+
+            // Render Notes Preview
+            renderNotesPreview();
+            updateNotesBadge();
+        }
+
+        function renderNotesPreview() {
+            const previewContainer = document.getElementById('notesPreview');
+            previewContainer.innerHTML = '';
+            
+            const notes = appData.notes || [];
+            if (notes.length === 0) {
+                previewContainer.innerHTML = '<div class="bg-gray-100 dark:bg-slate-800 p-4 rounded-xl text-center text-gray-500 dark:text-gray-400 text-sm">لا توجد ملاحظات حالياً</div>';
+                return;
+            }
+
+            // Show last 2 notes
+            const previewNotes = notes.slice(-2).reverse();
+            previewNotes.forEach(function(note) {
+                const noteEl = document.createElement('div');
+                noteEl.className = 'bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 p-3 rounded-xl cursor-pointer';
+                noteEl.onclick = function() { openAddNoteModal(note.id); };
+                noteEl.innerHTML = '<p class="font-semibold text-gray-800 dark:text-gray-200 text-sm truncate">' + (note.title || 'بدون عنوان') + '</p><p class="text-xs text-gray-600 dark:text-gray-400 truncate mt-1">' + (note.content || '') + '</p>';
+                previewContainer.appendChild(noteEl);
+            });
+        }
+
+        function updateNotesBadge() {
+            const badge = document.getElementById('notesBadge');
+            const count = (appData.notes || []).length;
+            if (count > 0) {
+                badge.innerText = count > 9 ? '9+' : count;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function renderNotesList() {
+            const listContainer = document.getElementById('notesList');
+            listContainer.innerHTML = '';
+            
+            const notes = appData.notes || [];
+            if (notes.length === 0) {
+                listContainer.innerHTML = '<div class="bg-gray-100 dark:bg-slate-800 p-8 rounded-xl text-center text-gray-500 dark:text-gray-400"><svg class="w-12 h-12 mx-auto mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg><p>لا توجد ملاحظات</p><p class="text-xs mt-1">اضغط على إضافة لإنشاء ملاحظة جديدة</p></div>';
+                return;
+            }
+
+            // Show all notes in reverse order (newest first)
+            const allNotes = notes.slice().reverse();
+            allNotes.forEach(function(note) {
+                const noteEl = document.createElement('div');
+                noteEl.className = 'bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 p-4 rounded-xl cursor-pointer';
+                noteEl.onclick = function() { openAddNoteModal(note.id); };
+                noteEl.innerHTML = '<div class="flex justify-between items-start mb-2"><h4 class="font-bold text-gray-800 dark:text-gray-200">' + (note.title || 'بدون عنوان') + '</h4><span class="text-xs text-gray-400">' + new Date(note.createdAt).toLocaleDateString('ar-IQ') + '</span></div><p class="text-sm text-gray-700 dark:text-gray-300">' + (note.content || '') + '</p>';
+                listContainer.appendChild(noteEl);
+            });
+        }
+
+        // --- UI Interactions ---
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+            const isDark = document.documentElement.classList.contains('dark');
+            localStorage.setItem('theme_BuraqJalal', isDark ? 'dark' : 'light');
+            updateThemeIcons();
+        }
+
+        function updateThemeIcons() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const moonIcon = document.getElementById('moonIcon');
+            const sunIcon = document.getElementById('sunIcon');
+            
+            if (isDark) {
+                moonIcon.classList.add('hidden');
+                sunIcon.classList.remove('hidden');
+            } else {
+                moonIcon.classList.remove('hidden');
+                sunIcon.classList.add('hidden');
+            }
+        }
+
+        function openEditModal() {
+            const modal = document.getElementById('editModal');
+            const content = document.getElementById('modalContent');
+            
+            document.getElementById('inputSalary').value = appData.salary || '';
+            document.getElementById('inputRent').value = appData.expenses.rent || '';
+            document.getElementById('inputInternet').value = appData.expenses.internet || '';
+            document.getElementById('inputElectricity').value = appData.expenses.electricity || '';
+            document.getElementById('inputWater').value = appData.expenses.water || '';
+            document.getElementById('inputGenerator').value = appData.expenses.generator || '';
+
+            modal.classList.remove('hidden');
+            setTimeout(function() {
+                content.classList.add('modal-open');
+            }, 10);
+        }
+
+        function closeEditModal() {
+            const modal = document.getElementById('editModal');
+            const content = document.getElementById('modalContent');
+            
+            content.classList.remove('modal-open');
+            setTimeout(function() {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        // Notes Functions
+        function openNotesModal() {
+            const modal = document.getElementById('notesModal');
+            const content = document.getElementById('notesModalContent');
+            
+            renderNotesList();
+            
+            modal.classList.remove('hidden');
+            setTimeout(function() {
+                content.classList.add('modal-open');
+            }, 10);
+        }
+
+        function closeNotesModal() {
+            const modal = document.getElementById('notesModal');
+            const content = document.getElementById('notesModalContent');
+            
+            content.classList.remove('modal-open');
+            setTimeout(function() {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        function openAddNoteModal(noteId) {
+            const modal = document.getElementById('addNoteModal');
+            const content = document.getElementById('addNoteModalContent');
+            const title = document.getElementById('noteModalTitle');
+            const deleteBtn = document.getElementById('deleteNoteBtn');
+            
+            document.getElementById('noteId').value = '';
+            document.getElementById('noteTitle').value = '';
+            document.getElementById('noteContent').value = '';
+
+            if (noteId) {
+                const note = appData.notes.find(function(n) { return n.id === noteId; });
+                if (note) {
+                    title.innerText = 'تعديل الملاحظة';
+                    document.getElementById('noteId').value = note.id;
+                    document.getElementById('noteTitle').value = note.title || '';
+                    document.getElementById('noteContent').value = note.content || '';
+                    deleteBtn.classList.remove('hidden');
+                }
+            } else {
+                title.innerText = 'إضافة ملاحظة جديدة';
+                deleteBtn.classList.add('hidden');
+            }
+            
+            modal.classList.remove('hidden');
+            setTimeout(function() {
+                content.classList.add('modal-open');
+            }, 10);
+        }
+
+        function closeAddNoteModal() {
+            const modal = document.getElementById('addNoteModal');
+            const content = document.getElementById('addNoteModalContent');
+            
+            content.classList.remove('modal-open');
+            setTimeout(function() {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        function saveNote() {
+            const noteId = document.getElementById('noteId').value;
+            const title = document.getElementById('noteTitle').value.trim();
+            const content = document.getElementById('noteContent').value.trim();
+            
+            if (!title && !content) {
+                alert('الرجاء كتابة عنوان أو محتوى للملاحظة');
+                return;
+            }
+
+            if (noteId) {
+                // Edit existing note
+                const note = appData.notes.find(function(n) { return n.id === noteId; });
+                if (note) {
+                    note.title = title;
+                    note.content = content;
+                    note.updatedAt = new Date().toISOString();
+                }
+            } else {
+                // Add new note
+                const newNote = {
+                    id: Date.now(),
+                    title: title,
+                    content: content,
+                    createdAt: new Date().toISOString()
+                };
+                if (!appData.notes) appData.notes = [];
+                appData.notes.push(newNote);
+            }
+
+            saveToStorage();
+            closeAddNoteModal();
+            renderDashboard();
+            
+            if (!document.getElementById('notesModal').classList.contains('hidden')) {
+                renderNotesList();
+            }
+        }
+
+        function deleteNote() {
+            const noteId = document.getElementById('noteId').value;
+            if (!noteId) return;
+
+            if (confirm('هل أنت متأكد من حذف هذه الملاحظة؟')) {
+                appData.notes = appData.notes.filter(function(n) { return n.id !== noteId; });
+                saveToStorage();
+                closeAddNoteModal();
+                renderDashboard();
+                if (!document.getElementById('notesModal').classList.contains('hidden')) {
+                    renderNotesList();
+                }
+            }
+        }
+
+        function toggleSettings() {
+            const modal = document.getElementById('settingsModal');
+            const content = document.getElementById('settingsContent');
+            
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                setTimeout(function() {
+                    content.classList.add('modal-open');
+                }, 10);
+            } else {
+                content.classList.remove('modal-open');
+                setTimeout(function() {
+                    modal.classList.add('hidden');
+                }, 300);
+            }
+        }
+
+        function resetAllData() {
+            if(confirm('هل أنت متأكد من حذف جميع البيانات؟')) {
+                appData = JSON.parse(JSON.stringify(defaultData));
+                saveToStorage();
+                renderDashboard();
+                toggleSettings();
+            }
+        }
+    </script>
+</body>
+</html>
+
